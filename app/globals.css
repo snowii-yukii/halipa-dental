@@ -46,6 +46,19 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --color-beige-50: #FAF8F5;
+  --color-beige-100: #F5EFEB;
+  --color-beige-200: #ECE3D8;
+  --color-beige-300: #DFD2C2;
+  --color-beige-400: #CBB8A1;
+  --color-beige-500: #B89F82;
+  --color-beige-600: #9B7F62;
+  --color-beige-700: #7C644C;
+  --color-beige-800: #5D4936;
+  --color-beige-900: #423427;
+  --color-luxe-black: #0E0D0C;
+  --color-luxe-charcoal: #1C1A18;
+  --color-luxe-gold: #C5A059;
 }
 
 :root {
