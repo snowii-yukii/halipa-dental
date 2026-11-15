@@ -7,10 +7,8 @@ interface DentalService {
   id: string | number;
   name: string;
   description: string;
-  category?: string;
   duration?: string;
-  price_guide?: string;
-  highlights?: string[];
+  price?: string;
   is_active?: boolean;
 }
 
@@ -28,11 +26,9 @@ export default async function ServicesPage() {
       services = data.map((item) => ({
         id: item.id,
         name: item.name,
-        description: item.description || '',
-        category: item.category || 'General Care',
-        duration: item.duration || '45-60 mins',
-        price_guide: item.price_guide || 'Consultation Required',
-        highlights: item.highlights || ['Premium Care', 'Dedicated Specialist'],
+        description: item.description,
+        duration: item.duration_minutes ? `~${item.duration_minutes} mins` : item.duration,
+        price: item.price,
       }));
     }
   } catch (err) {
@@ -53,62 +49,54 @@ export default async function ServicesPage() {
 
       {/* Services Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
-        {services.map((service) => (
-          <div
-            key={service.id}
-            className="group flex flex-col justify-between rounded-sm border border-[#DDD0C1] bg-white p-6 sm:p-8 shadow-sm transition-all duration-300 hover:border-[#0E0D0C] hover:shadow-md hover:-translate-y-0.5"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9B7F62]">
-                  {service.category || 'Clinical Care'}
-                </span>
-                <span className="flex items-center gap-1 text-[11px] text-stone-400">
-                  <Clock className="h-3 w-3 text-[#CBB8A1]" />
-                  {service.duration || '45-60 mins'}
-                </span>
-              </div>
+        {services.map((service) => {
+          const formattedPrice =
+            service.price && !isNaN(Number(service.price))
+              ? Number(service.price).toLocaleString('en-US', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })
+              : service.price
 
-              <h3 className="font-serif text-xl font-medium text-[#0E0D0C] group-hover:text-[#9B7F62] transition-colors leading-snug">
-                {service.name}
-              </h3>
-
-              <p className="mt-3 text-sm text-stone-600 font-light leading-relaxed">
-                {service.description}
-              </p>
-
-              {service.highlights && service.highlights.length > 0 && (
-                <div className="mt-6 pt-4 border-t border-[#ECE3D8] space-y-2">
-                  {service.highlights.map((point, idx) => (
-                    <div key={idx} className="flex items-center gap-2 text-xs text-stone-700">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#9B7F62]" />
-                      <span>{point}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="mt-8 pt-4 border-t border-[#ECE3D8] flex items-center justify-between">
+          return (
+            <div
+              key={service.id}
+              className="group flex flex-col justify-between rounded-sm border border-[#DDD0C1] bg-white p-6 sm:p-8 shadow-sm transition-all duration-300 hover:border-[#0E0D0C] hover:shadow-md hover:-translate-y-0.5"
+            >
               <div>
-                <span className="text-[10px] uppercase tracking-wider text-stone-400 block font-semibold">
-                  Investment
-                </span>
-                <span className="text-xs font-semibold text-[#0E0D0C]">
-                  {service.price_guide || 'Custom Consultation'}
-                </span>
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="flex items-center gap-1 text-[11px] text-stone-400">
+                    <Clock className="h-3 w-3 text-[#CBB8A1]" />
+                    {service.duration || '45-60 mins'}
+                  </span>
+                </div>
+
+                <h3 className="font-serif text-xl font-medium text-[#0E0D0C] group-hover:text-[#9B7F62] transition-colors leading-snug">
+                  {service.name}
+                </h3>
+
+                <p className="mt-3 text-sm text-stone-600 font-light leading-relaxed">
+                  {service.description}
+                </p>
               </div>
 
-              <Link
-                href={`/book?service=${encodeURIComponent(service.name)}`}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0E0D0C] group-hover:text-[#9B7F62] transition-colors"
-              >
-                <span>Reserve</span>
-                <ArrowRight className="h-3.5 w-3.5 text-[#CBB8A1] transition-transform group-hover:translate-x-1" />
-              </Link>
+              <div className="mt-8 pt-4 border-t border-[#ECE3D8] flex items-center justify-between">
+                <div>
+                  <span className="text-sm text-[#0E0D0C]">
+                    ₱{formattedPrice}
+                  </span>
+                </div>
+                <Link
+                  href={`/book?service=${encodeURIComponent(service.name)}`}
+                  className="inline-flex ml-auto items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0E0D0C] group-hover:text-[#9B7F62] transition-colors"
+                >
+                  <span>Reserve</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#CBB8A1] transition-transform group-hover:translate-x-1" />
+                </Link>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Booking CTA Banner */}

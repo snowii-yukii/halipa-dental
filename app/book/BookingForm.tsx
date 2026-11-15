@@ -26,87 +26,14 @@ import { TimePicker } from '@/components/booking/TimePicker';
 import { createClient } from '@/lib/client';
 import { cn } from '@/lib/utils';
 
-interface TreatmentOption {
+interface DatabaseService {
   id: string;
   name: string;
-  description: string;
-  duration: string;
+  description?: string;
+  duration_minutes?: number;
+  price?: number;
+  is_active?: boolean;
 }
-
-const TREATMENTS: TreatmentOption[] = [
-  {
-    id: 't1',
-    name: 'Restorative Cosmetic Dentistry',
-    description: 'Composite bonding, smile enhancements & aesthetic tooth sculpting',
-    duration: '~60 mins',
-  },
-  {
-    id: 't2',
-    name: 'General Dentistry',
-    description: 'Comprehensive dental examination, digital X-rays & prophylaxis',
-    duration: '~45 mins',
-  },
-  {
-    id: 't3',
-    name: 'Dental Veneers',
-    description: 'Ultra-thin handcrafted porcelain ceramic for smile transformation',
-    duration: '~90 mins',
-  },
-  {
-    id: 't4',
-    name: 'Periodontics',
-    description: 'Deep gum therapy, ultrasonic scaling & periodontal maintenance',
-    duration: '~60 mins',
-  },
-  {
-    id: 't5',
-    name: 'Dental Crowns & Fixed Bridges',
-    description: 'Long-lasting zirconia crowns & fixed tooth replacement bridges',
-    duration: '~60 mins',
-  },
-  {
-    id: 't6',
-    name: 'Orthodontics',
-    description: 'Discreet clear aligners & modern braces for bite alignment',
-    duration: '~45 mins',
-  },
-  {
-    id: 't7',
-    name: 'Teeth Whitening',
-    description: 'Professional photothermal laser whitening for fast, visible brightening',
-    duration: '~60 mins',
-  },
-  {
-    id: 't8',
-    name: 'Pediatric Dentistry',
-    description: 'Gentle, comforting checkups & preventive care for children',
-    duration: '~30 mins',
-  },
-  {
-    id: 't9',
-    name: 'Root Canal Treatment',
-    description: 'Painless endodontic therapy to preserve infected natural teeth',
-    duration: '~75 mins',
-  },
-  {
-    id: 't10',
-    name: 'Oral Surgery',
-    description: 'Gentle wisdom tooth removal & atraumatic surgical extractions',
-    duration: '~45-60 mins',
-  },
-  {
-    id: 't11',
-    name: 'TMJ Treatment',
-    description: 'Jaw joint relief therapy, occlusal night guards & clenching care',
-    duration: '~45 mins',
-  },
-  {
-    id: 't12',
-    name: 'Prosthodontics',
-    description: 'Full or partial dentures & comprehensive reconstructive dentistry',
-    duration: '~60 mins',
-  },
-];
 
 export default function BookingForm() {
   const searchParams = useSearchParams();
@@ -121,6 +48,32 @@ export default function BookingForm() {
   const [selectedTime, setSelectedTime] = React.useState('');
   const [dentistPreference, setDentistPreference] = React.useState('Any Available Specialist');
   const [patientNotes, setPatientNotes] = React.useState('');
+  const [dbServices, setDbServices] = React.useState<DatabaseService[]>([]);
+  const [isLoadingServices, setIsLoadingServices] = React.useState(true);
+
+  // Load actual active services from Supabase
+  React.useEffect(() => {
+    async function fetchDbServices() {
+      setIsLoadingServices(true);
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from('services')
+          .select('*')
+          .eq('is_active', true)
+          .order('name', { ascending: true });
+
+        if (!error && data && data.length > 0) {
+          setDbServices(data);
+        }
+      } catch (err) {
+        console.warn('Could not load services from the database:', err);
+      } finally {
+        setIsLoadingServices(false);
+      }
+    }
+    fetchDbServices();
+  }, []);
 
   // Status states
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -128,10 +81,10 @@ export default function BookingForm() {
   const [bookingRefNumber, setBookingRefNumber] = React.useState('');
   const [submitError, setSubmitError] = React.useState<string | null>(null);
 
-  // Initialize preselected service from URL query params
+  // Initialize preselected service from URL query params once services load
   React.useEffect(() => {
-    if (preselectedService) {
-      const match = TREATMENTS.find(
+    if (preselectedService && dbServices.length > 0) {
+      const match = dbServices.find(
         (s) => s.name.toLowerCase() === preselectedService.toLowerCase()
       );
       if (match) {
@@ -140,7 +93,7 @@ export default function BookingForm() {
         setSelectedServices([preselectedService]);
       }
     }
-  }, [preselectedService]);
+  }, [preselectedService, dbServices]);
 
   // Set default preferred date to tomorrow
   React.useEffect(() => {
@@ -189,34 +142,87 @@ export default function BookingForm() {
     try {
       const supabase = createClient();
       
-      // Attempt saving to Supabase appointments table
-      const { error } = await supabase.from('appointments').insert([
-        {
-          patient_name: fullName,
+      // 1. Create patient record
+      const { data: patient, error: patientError } = await supabase
+        .from('patients')
+        .insert({
+          full_name: fullName,
           phone: phoneNumber,
           email: emailAddress,
-          services: selectedServices,
+        })
+        .select('id')
+        .single();
+
+      if (patientError) {
+        throw patientError;
+      }
+
+      // 2. Resolve service from DB
+      const matchedService =
+        dbServices.find((s) => selectedServices.includes(s.name)) ||
+        dbServices[0];
+
+      if (!matchedService) {
+        throw new Error('Service details not found. Please refresh and select a treatment.');
+      }
+
+      // 3. Compute starts_at and ends_at ISO timestamps
+      const [year, month, day] = selectedDate.split('-').map(Number);
+      const [timePart, modifier] = selectedTime.split(' ');
+      const [initialHours, minutes] = timePart.split(':').map(Number);
+      let hours = initialHours;
+
+      if (modifier === 'PM' && hours < 12) hours += 12;
+      if (modifier === 'AM' && hours === 12) hours = 0;
+
+      const startDate = new Date(year, month - 1, day, hours, minutes, 0);
+      const startsAtISO = startDate.toISOString();
+      const durationMin = matchedService.duration_minutes || 60;
+      const endDate = new Date(startDate.getTime() + durationMin * 60000);
+      const endsAtISO = endDate.toISOString();
+
+      const combinedNotes =
+        selectedServices.length > 1
+          ? `Selected Treatments: ${selectedServices.join(', ')}${patientNotes ? `\n\nPatient Notes: ${patientNotes}` : ''}`
+          : patientNotes || null;
+
+      // 4. Create appointment with all required table columns
+      const { error: appointmentError } = await supabase
+        .from('appointments')
+        .insert({
+          patient_id: patient.id,
+          service_id: matchedService.id,
+          reference_number: refCode,
+          service_name_snapshot: matchedService.name,
+          duration_minutes_snapshot: durationMin,
+          price_snapshot: matchedService.price ?? null,
+          starts_at: startsAtISO,
+          ends_at: endsAtISO,
+          dentist_preference: dentistPreference,
           preferred_date: selectedDate,
           preferred_time: selectedTime,
-          dentist_preference: dentistPreference,
-          notes: patientNotes,
-          reference_code: refCode,
+          notes: combinedNotes,
           status: 'pending',
-          created_at: new Date().toISOString(),
-        },
-      ]);
+        });
 
-      if (error) {
-        console.warn('Supabase insert notice (logged for admin sync):', error.message);
+      if (appointmentError) {
+        throw appointmentError;
       }
-    } catch (err) {
-      console.warn('Network / client fallback active:', err);
-    } finally {
-      setIsSubmitting(false);
+
+      // Only show success if both inserts succeed
       setBookingRefNumber(refCode);
       setBookingConfirmed(true);
+
+    } catch (err: unknown) {
+      console.error('Booking failed:', err);
+      const errorMessage = err instanceof Error ? err.message : 'Unable to submit your booking. Please try again.';
+      setSubmitError(errorMessage);
+      alert(`Unable to submit your booking: ${errorMessage}`);
+
+    } finally {
+        setIsSubmitting(false);
     }
-  };
+  }
 
   const resetForm = () => {
     setFullName('');
@@ -252,7 +258,7 @@ export default function BookingForm() {
             Thank You, {fullName || 'Valued Patient'}
           </h2>
           <p className="text-sm text-stone-600 max-w-md mx-auto mb-8 font-light">
-            Our concierge team has received your appointment request and is preparing your private suite. A confirmation summary has been logged with reference:
+            Our receptionist has received your appointment request and is preparing your private suite. A confirmation summary has been logged with reference:
           </p>
 
           <div className="bg-[#FAF8F5] border border-[#ECE3D8] rounded-sm p-6 mb-8 text-left space-y-3">
@@ -343,40 +349,50 @@ export default function BookingForm() {
                   </div>
                 </div>
 
-                {/* Simplified Clean Treatment Checklist */}
+                {/* Simplified Clean Treatment Checklist from Database */}
                 <div className="space-y-1 rounded-sm border border-[#ECE3D8] bg-white divide-y divide-[#ECE3D8]/60 p-2 sm:p-3">
-                  {TREATMENTS.map((treatment) => {
-                    const isChecked = selectedServices.includes(treatment.name);
-                    return (
-                      <div
-                        key={treatment.id}
-                        onClick={() => toggleService(treatment.name)}
-                        className={cn(
-                          'flex items-center gap-3.5 px-3 py-3 rounded-sm cursor-pointer transition-colors select-none group',
-                          isChecked ? 'bg-[#FAF8F5]' : 'hover:bg-[#FAF8F5]/60'
-                        )}
-                      >
-                        {/* Checkbox Icon matching screenshot style */}
+                  {isLoadingServices ? (
+                    <div className="py-6 text-center text-xs text-stone-400">
+                      Loading treatments...
+                    </div>
+                  ) : dbServices.length === 0 ? (
+                    <div className="py-6 text-center text-xs text-stone-500">
+                      No treatments currently available.
+                    </div>
+                  ) : (
+                    dbServices.map((treatment) => {
+                      const isChecked = selectedServices.includes(treatment.name);
+                      return (
                         <div
+                          key={treatment.id}
+                          onClick={() => toggleService(treatment.name)}
                           className={cn(
-                            'h-4.5 w-4.5 shrink-0 rounded-[3px] border transition-all flex items-center justify-center',
-                            isChecked
-                              ? 'bg-[#0E0D0C] border-[#0E0D0C] text-white shadow-xs'
-                              : 'border-stone-400 bg-white group-hover:border-[#0E0D0C]'
+                            'flex items-center gap-3.5 px-3 py-3 rounded-sm cursor-pointer transition-colors select-none group',
+                            isChecked ? 'bg-[#FAF8F5]' : 'hover:bg-[#FAF8F5]/60'
                           )}
                         >
-                          {isChecked && <Check className="h-3 w-3 stroke-[3]" />}
-                        </div>
+                          {/* Checkbox Icon matching screenshot style */}
+                          <div
+                            className={cn(
+                              'h-4.5 w-4.5 shrink-0 rounded-[3px] border transition-all flex items-center justify-center',
+                              isChecked
+                                ? 'bg-[#0E0D0C] border-[#0E0D0C] text-white shadow-xs'
+                                : 'border-stone-400 bg-white group-hover:border-[#0E0D0C]'
+                            )}
+                          >
+                            {isChecked && <Check className="h-3 w-3 stroke-[3]" />}
+                          </div>
 
-                        {/* Title & 1-line Description with Duration */}
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium text-[#0E0D0C] group-hover:text-black leading-tight">
-                            {treatment.name}
+                          {/* Title & 1-line Description with Duration */}
+                          <div className="flex-1 min-w-0">
+                            <div className="text-sm font-medium text-[#0E0D0C] group-hover:text-black leading-tight">
+                              {treatment.name}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  )}
                 </div>
               </div>
 
@@ -468,7 +484,7 @@ export default function BookingForm() {
                       <Mail className="absolute left-3 top-3 h-4 w-4 text-stone-400" />
                     </div>
                   </div>
-
+                  
                   <div className="sm:col-span-2">
                     <Label htmlFor="dentist">Specialist / Doctor Preference</Label>
                     <select
