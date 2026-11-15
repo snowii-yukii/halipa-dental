@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
   Calendar,
@@ -303,8 +304,14 @@ export default function BookingForm() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link
+              href={`/booking-status?name=${encodeURIComponent(fullName)}`}
+              className="inline-flex items-center justify-center rounded-sm bg-[#0E0D0C] text-[#FAF8F5] px-6 py-2.5 text-xs tracking-wider uppercase font-semibold hover:bg-[#1C1A18] transition-colors"
+            >
+              Track Booking Status
+            </Link>
             <Button
-              variant="default"
+              variant="outline"
               onClick={resetForm}
               className="px-6 py-2.5 text-xs tracking-wider uppercase font-semibold"
             >

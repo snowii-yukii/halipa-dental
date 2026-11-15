@@ -40,6 +40,11 @@ export function Footer() {
                   Book Consultation
                 </Link>
               </li>
+              <li>
+                <Link href="/booking-status" className="hover:text-white transition-colors">
+                  Check Booking Status
+                </Link>
+              </li>
             </ul>
           </div>
 

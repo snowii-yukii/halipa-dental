@@ -12,6 +12,7 @@ export function Navbar() {
     { href: '/', label: 'Home' },
     { href: '/services', label: 'Services' },
     { href: '/book', label: 'Book Appointment' },
+    { href: '/booking-status', label: 'Booking Status' },
   ];
 
   return (
