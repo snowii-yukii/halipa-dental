@@ -19,7 +19,6 @@ function BookingSkeleton() {
 export default function Page() {
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
-      <Navbar />
       <main className="flex-1">
         <Suspense fallback={<BookingSkeleton />}>
           <BookingForm />
