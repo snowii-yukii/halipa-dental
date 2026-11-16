@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Footer } from '@/components/Footer';
 
 export default function StaffLoginPage() {
   const supabase = createClient();
@@ -48,8 +49,9 @@ export default function StaffLoginPage() {
   }
 
   return (
-    <main className="min-h-screen flex flex-col justify-between bg-[#FAF8F5] text-[#0E0D0C]">
-      <div className="flex-1 flex items-center justify-center px-4 sm:px-6 py-12">
+    <>
+    <main className="flex flex-col justify-between bg-[#FAF8F5] text-[#0E0D0C]">
+      <div className="flex justify-center px-4 sm:px-6 py-28">
         <div className="w-full max-w-md bg-white border border-[#DDD0C1] rounded-sm p-8 sm:p-10 shadow-sm">
           {/* Brand & Portal Header */}
           <div className="text-center mb-8">
@@ -136,7 +138,7 @@ export default function StaffLoginPage() {
                   </span>
                 ) : (
                   <span className="flex items-center gap-2">
-                    Sign In to Portal
+                    Sign in
                     <ArrowRight className="h-3.5 w-3.5 text-[#CBB8A1]" />
                   </span>
                 )}
@@ -146,8 +148,7 @@ export default function StaffLoginPage() {
         </div>
       </div>
     </main>
-
-  
+    <Footer />
+    </>
   );
 }
-
