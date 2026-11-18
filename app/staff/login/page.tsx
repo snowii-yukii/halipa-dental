@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/Footer';
+import { Navbar } from '@/components/Navbar';
 
 export default function StaffLoginPage() {
   const supabase = createClient();
@@ -50,6 +51,7 @@ export default function StaffLoginPage() {
 
   return (
     <>
+    <Navbar />
     <main className="flex flex-col justify-between bg-[#FAF8F5] text-[#0E0D0C]">
       <div className="flex justify-center px-4 sm:px-6 py-28">
         <div className="w-full max-w-md bg-white border border-[#DDD0C1] rounded-sm p-8 sm:p-10 shadow-sm">

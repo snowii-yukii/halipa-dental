@@ -11,10 +11,10 @@ export function Navbar() {
   const [isOpen, setIsOpen] = React.useState(false);
 
   const navLinks = [
-    { href: '/', label: 'Home' },
-    { href: '/services', label: 'Services' },
-    { href: '/book', label: 'Book Appointment' },
-    { href: '/booking-status', label: 'Booking Status' },
+    { href: '/main', label: 'Home' },
+    { href: '/main/services', label: 'Services' },
+    { href: '/main/book', label: 'Book Appointment' },
+    { href: '/main/booking-status', label: 'Booking Status' },
   ];
 
   // Auto-close mobile menu on route change
@@ -38,7 +38,7 @@ export function Navbar() {
     <header className="sticky top-0 z-50 w-full border-b border-[#ECE3D8] bg-[#FAF8F5]/95 backdrop-blur-md transition-all">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-8">
         {/* Brand / Logo */}
-        <Link href="/" className="group flex flex-col items-start">
+        <Link href="/main" className="group flex flex-col items-start">
           <span className="font-serif text-xl tracking-[0.2em] font-medium text-[#0E0D0C] uppercase transition-colors group-hover:text-[#9B7F62]">
             Halipa Dental
           </span>
