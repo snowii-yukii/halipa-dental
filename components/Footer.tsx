@@ -76,7 +76,7 @@ export function Footer() {
           <div className="flex gap-6 mt-4 sm:mt-0">
             <span className="hover:text-stone-400 cursor-pointer">Privacy Policy</span>
             <span className="hover:text-stone-400 cursor-pointer">Terms of Service</span>
-            <Link href="/staff/login">
+            <Link href="/login">
                 <span className="hover:text-stone-400 cursor-pointer">Staff Portal</span>
             </Link>
           </div>
