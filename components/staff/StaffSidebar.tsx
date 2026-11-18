@@ -68,24 +68,6 @@ const navItems = [
   },
 ];
 
-const patientPortalItems = [
-  {
-    title: 'New Booking Form',
-    href: '/main/book',
-    icon: CalendarPlus,
-  },
-  {
-    title: 'Booking Status Lookup',
-    href: '/main/booking-status',
-    icon: Search,
-  },
-  {
-    title: 'Public Website',
-    href: '/main',
-    icon: Globe,
-  },
-];
-
 export function StaffSidebar() {
   const pathname = usePathname();
   const router = useRouter();
@@ -164,7 +146,7 @@ export function StaffSidebar() {
                       isActive={isActive}
                       tooltip={item.title}
                       className={cn(
-                        'group flex items-center gap-3 rounded-sm px-3 py-2.5 text-xs tracking-wider transition-all duration-200',
+                        'group flex items-center gap-3 rounded-sm px-6 py-2.5 text-xs tracking-wider transition-all duration-200',
                         isActive
                           ? 'bg-[#ECE3D8] text-[#0E0D0C] font-semibold shadow-xs border-l-2 border-[#9B7F62]'
                           : 'text-stone-600 hover:bg-[#F5EFEB] hover:text-[#0E0D0C]'

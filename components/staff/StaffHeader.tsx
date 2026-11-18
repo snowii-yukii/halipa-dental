@@ -23,7 +23,7 @@ export function StaffHeader() {
   const currentTitle = routeTitles[pathname] || 'Staff Portal';
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between border-b border-[#ECE3D8] bg-[#FAF8F5]/95 px-4 sm:px-6 backdrop-blur-sm transition-all">
+    <header className="sticky top-0 z-40 flex shrink-0 items-center justify-between border-b border-[#ECE3D8] bg-[#FAF8F5]/95 px-4 py-5 sm:px-6 backdrop-blur-sm transition-all">
       {/* Left: Trigger & Breadcrumbs */}
       <div className="flex items-center gap-3">
         <SidebarTrigger className="text-[#0E0D0C] hover:bg-[#ECE3D8] rounded-sm transition-colors cursor-pointer" />
