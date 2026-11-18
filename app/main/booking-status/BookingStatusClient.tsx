@@ -496,7 +496,7 @@ export default function BookingStatusClient() {
                 {/* Footer concierge note */}
                 <div className="mt-6 pt-4 border-t border-[#ECE3D8] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-stone-500">
                   <span className="text-stone-400 text-[11px] ml-auto">
-                    To reschedule, call concierge: <strong className="text-stone-700">+1 (555) 728-1920</strong>
+                    To reschedule, call concierge: <strong className="text-stone-700">+63 967 543 4304</strong>
                   </span>
                 </div>
               </div>

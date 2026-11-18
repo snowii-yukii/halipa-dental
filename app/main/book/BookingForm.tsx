@@ -317,13 +317,6 @@ export default function BookingForm() {
             >
               Book Another Session
             </Button>
-            <Button
-              variant="outline"
-              onClick={() => window.print()}
-              className="px-6 py-2.5 text-xs tracking-wider uppercase font-semibold"
-            >
-              Print Confirmation
-            </Button>
           </div>
         </div>
       ) : (

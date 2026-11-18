@@ -71,7 +71,7 @@ export function Navbar() {
         {/* Right CTA (Desktop) + Hamburger (Mobile) */}
         <div className="flex items-center gap-3">
           <Link
-            href="/book"
+            href="/main/book"
             className="hidden sm:inline-flex items-center gap-2 rounded-sm bg-[#0E0D0C] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] text-[#FAF8F5] transition-all duration-200 hover:bg-[#1C1A18] hover:shadow-md active:scale-[0.99]"
           >
             <Calendar className="h-3.5 w-3.5 text-[#CBB8A1]" />
