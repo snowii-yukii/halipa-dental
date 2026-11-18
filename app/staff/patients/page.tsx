@@ -130,12 +130,6 @@ export default function StaffPatientsPage() {
             <RefreshCw className={`h-3.5 w-3.5 mr-1.5 text-[#9B7F62] ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
-          <Button asChild variant="luxe" size="sm">
-            <Link href="/main/book" target="_blank">
-              <UserPlus className="h-3.5 w-3.5 mr-1.5" />
-              Register Patient
-            </Link>
-          </Button>
         </div>
       </div>
 
