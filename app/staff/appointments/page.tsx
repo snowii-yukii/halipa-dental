@@ -14,6 +14,8 @@ import {
   Inbox,
   Check,
   XCircle,
+  ShieldAlert,
+  ChevronDown,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -40,7 +42,9 @@ export default function StaffAppointmentsPage() {
   const [loading, setLoading] = React.useState(true);
   const [updatingId, setUpdatingId] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
-  const [filter, setFilter] = React.useState<'all' | 'pending' | 'confirmed' | 'completed'>('all');
+  const [actionError, setActionError] = React.useState<string | null>(null);
+  const [actionSuccess, setActionSuccess] = React.useState<string | null>(null);
+  const [filter, setFilter] = React.useState<'all' | 'pending' | 'confirmed' | 'completed' | 'cancelled'>('all');
   const [search, setSearch] = React.useState('');
 
   const fetchAppointments = React.useCallback(async () => {
@@ -54,7 +58,7 @@ export default function StaffAppointmentsPage() {
       const { data: apptData, error: apptErr } = await supabase
         .from('appointments')
         .select('*')
-        .order('preferred_date', { ascending: false });
+        .order('created_at', { ascending: false });
 
       if (apptErr) throw apptErr;
 
@@ -100,21 +104,36 @@ export default function StaffAppointmentsPage() {
 
   async function handleUpdateStatus(id: string, newStatus: string) {
     setUpdatingId(id);
+    setActionError(null);
+    setActionSuccess(null);
+
     try {
-      const supabase = createClient();
-      const { error: updateErr } = await supabase
-        .from('appointments')
-        .update({ status: newStatus })
-        .eq('id', id);
+      const res = await fetch('/api/appointments/update', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          id,
+          status: newStatus,
+        }),
+      });
 
-      if (updateErr) throw updateErr;
+      const result = await res.json();
 
+      if (!res.ok || !result.success) {
+        throw new Error(result.error || 'Failed to update appointment in database.');
+      }
+
+      // Successfully updated in the database
       setAppointments((prev) =>
         prev.map((app) => (app.id === id ? { ...app, status: newStatus } : app))
       );
-    } catch (err) {
+      setActionSuccess(`Appointment status successfully updated to "${newStatus}" in the database.`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Database update failed.';
       console.error('Status update failed:', err);
-      alert('Could not update appointment status. Please check database permissions.');
+      setActionError(msg);
     } finally {
       setUpdatingId(null);
     }
@@ -142,7 +161,7 @@ export default function StaffAppointmentsPage() {
             Appointments Queue
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 mt-1">
-            Live database bookings. Confirm patient visits and manage treatment schedules.
+            Confirm patient visits and update treatment statuses.
           </p>
         </div>
 
@@ -157,8 +176,61 @@ export default function StaffAppointmentsPage() {
             <RefreshCw className={`h-3.5 w-3.5 mr-1.5 text-[#9B7F62] ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
+          <Button asChild variant="luxe" size="sm">
+            <Link href="/main/book" target="_blank">
+              <Plus className="h-3.5 w-3.5 mr-1" />
+              New Appointment
+            </Link>
+          </Button>
         </div>
       </div>
+
+      {/* Success Notification */}
+      {actionSuccess && (
+        <div className="flex items-center justify-between gap-3 p-4 rounded-sm bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            <span>{actionSuccess}</span>
+          </div>
+          <button
+            onClick={() => setActionSuccess(null)}
+            className="text-emerald-700 hover:text-emerald-900 font-medium cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* RLS / Permission Error Alert */}
+      {actionError && (
+        <div className="p-4 rounded-sm bg-rose-50 border border-rose-200 text-rose-900 text-xs space-y-3">
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="h-5 w-5 shrink-0 text-rose-600 mt-0.5" />
+            <div className="space-y-1">
+              <h4 className="font-semibold text-rose-900">Database Update Blocked by Row Level Security</h4>
+              <p className="text-rose-800 leading-relaxed">{actionError}</p>
+            </div>
+          </div>
+          <div className="bg-white p-3 rounded-xs border border-rose-200 text-stone-700 space-y-2">
+            <p className="font-medium text-[11px] text-stone-900">
+              To allow staff to update appointments in Supabase, run this in your Supabase SQL Editor:
+            </p>
+            <pre className="p-2.5 bg-stone-900 text-stone-100 rounded text-[11px] font-mono overflow-x-auto selection:bg-stone-700">
+{`GRANT UPDATE ON TABLE public.appointments TO anon, authenticated;
+
+CREATE POLICY "Allow update for appointments"
+ON public.appointments
+FOR UPDATE
+TO anon, authenticated
+USING (true)
+WITH CHECK (true);`}
+            </pre>
+            <p className="text-[11px] text-stone-500">
+              Or add your <code className="font-mono text-stone-800 bg-stone-100 px-1 py-0.5 rounded">SUPABASE_SERVICE_ROLE_KEY</code> to <code className="font-mono text-stone-800 bg-stone-100 px-1 py-0.5 rounded">.env.local</code> to allow server-side administration.
+            </p>
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="flex items-center gap-3 p-4 rounded-sm bg-rose-50 border border-rose-200 text-rose-800 text-xs">
@@ -180,7 +252,7 @@ export default function StaffAppointmentsPage() {
         </div>
 
         <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-          {(['all', 'pending', 'confirmed', 'completed'] as const).map((tab) => (
+          {(['all', 'pending', 'confirmed', 'completed', 'cancelled'] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setFilter(tab)}
@@ -205,9 +277,9 @@ export default function StaffAppointmentsPage() {
                 <th className="py-3.5 px-4">Ref #</th>
                 <th className="py-3.5 px-4">Patient Name</th>
                 <th className="py-3.5 px-4">Treatment</th>
-                <th className="py-3.5 px-4">Preferred Schedule</th>
-                <th className="py-3.5 px-4">Status</th>
-                <th className="py-3.5 px-4 text-right">Actions</th>
+                <th className="py-3.5 px-4">Schedule</th>
+                <th className="py-3.5 px-4">Current Status</th>
+                <th className="py-3.5 px-4 text-right">Update Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#ECE3D8]">
@@ -230,9 +302,17 @@ export default function StaffAppointmentsPage() {
                       </p>
                       <p className="text-xs text-stone-500">
                         {appointments.length === 0
-                          ? 'There are no appointment records in the database. Book a visit using the booking portal to test.'
+                          ? 'There are no appointment records in the database yet.'
                           : 'No appointments match your current filter or search criteria.'}
                       </p>
+                      {appointments.length === 0 && (
+                        <Button asChild variant="outline" size="sm" className="mt-2 border-[#DDD0C1]">
+                          <Link href="/main/book" target="_blank">
+                            <Plus className="h-3.5 w-3.5 mr-1" />
+                            Book Appointment
+                          </Link>
+                        </Button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -259,6 +339,11 @@ export default function StaffAppointmentsPage() {
                           Prefers: {app.dentist_preference}
                         </div>
                       )}
+                      {app.notes && (
+                        <div className="text-[11px] text-stone-400 italic max-w-xs truncate">
+                          &ldquo;{app.notes}&rdquo;
+                        </div>
+                      )}
                     </td>
                     <td className="py-4 px-4">
                       <div className="text-[#0E0D0C] font-medium">
@@ -271,36 +356,68 @@ export default function StaffAppointmentsPage() {
                     </td>
                     <td className="py-4 px-4">
                       <Badge
-                        variant={app.status.toLowerCase() === 'confirmed' ? 'gold' : 'beige'}
+                        variant={
+                          app.status.toLowerCase() === 'confirmed'
+                            ? 'gold'
+                            : app.status.toLowerCase() === 'completed'
+                            ? 'default'
+                            : 'beige'
+                        }
                         className="text-[10px] uppercase tracking-wider font-semibold"
                       >
                         {app.status}
                       </Badge>
                     </td>
-                    <td className="py-4 px-4 text-right space-x-2">
-                      {app.status.toLowerCase() === 'pending' && (
-                        <Button
-                          variant="luxe"
-                          size="sm"
+                    <td className="py-4 px-4 text-right">
+                      <div className="inline-flex items-center gap-1.5 justify-end">
+                        {/* Status Select dropdown */}
+                        <select
                           disabled={updatingId === app.id}
-                          onClick={() => handleUpdateStatus(app.id, 'confirmed')}
-                          className="h-7 px-2.5 text-[11px]"
+                          value={app.status.toLowerCase()}
+                          onChange={(e) => handleUpdateStatus(app.id, e.target.value)}
+                          className="h-7 px-2 text-xs bg-white border border-[#DDD0C1] rounded-sm text-[#0E0D0C] focus:outline-none focus:border-[#9B7F62] cursor-pointer disabled:opacity-50"
                         >
-                          <Check className="h-3 w-3 mr-1" />
-                          Confirm
-                        </Button>
-                      )}
-                      {app.status.toLowerCase() === 'confirmed' && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={updatingId === app.id}
-                          onClick={() => handleUpdateStatus(app.id, 'completed')}
-                          className="h-7 px-2.5 text-[11px] border-[#DDD0C1]"
-                        >
-                          Complete
-                        </Button>
-                      )}
+                          <option value="pending">Pending</option>
+                          <option value="confirmed">Confirmed</option>
+                          <option value="completed">Completed</option>
+                          <option value="cancelled">Cancelled</option>
+                        </select>
+
+                        {/* Quick Action Button */}
+                        {app.status.toLowerCase() === 'pending' && (
+                          <Button
+                            variant="luxe"
+                            size="sm"
+                            disabled={updatingId === app.id}
+                            onClick={() => handleUpdateStatus(app.id, 'confirmed')}
+                            className="h-7 px-2.5 text-[11px]"
+                          >
+                            {updatingId === app.id ? (
+                              <RefreshCw className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <>
+                                <Check className="h-3 w-3 mr-1" />
+                                Confirm
+                              </>
+                            )}
+                          </Button>
+                        )}
+                        {app.status.toLowerCase() === 'confirmed' && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={updatingId === app.id}
+                            onClick={() => handleUpdateStatus(app.id, 'completed')}
+                            className="h-7 px-2.5 text-[11px] border-[#DDD0C1]"
+                          >
+                            {updatingId === app.id ? (
+                              <RefreshCw className="h-3 w-3 animate-spin" />
+                            ) : (
+                              'Complete'
+                            )}
+                          </Button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))

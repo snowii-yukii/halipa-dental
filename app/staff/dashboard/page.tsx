@@ -116,7 +116,7 @@ export default function StaffDashboardPage() {
             Clinic Dashboard
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 mt-1">
-            Real-time database metrics, bookings queue, and patient activity.
+            Real-time metrics, bookings queue, and patient activity.
           </p>
         </div>
 
