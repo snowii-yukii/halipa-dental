@@ -132,7 +132,7 @@ export function StaffSidebar() {
             Clinical Operations
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className='flex flex-col gap-2'>
               {navItems.map((item) => {
                 const isActive =
                   pathname === item.href ||
