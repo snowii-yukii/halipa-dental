@@ -414,9 +414,9 @@ WITH CHECK (true);`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[10px] uppercase tracking-[0.2em] font-medium text-[#7C644C] bg-[#F5EFEB] px-2 py-0.5 rounded-xs border border-[#ECE3D8]">
-                      Database Record
-                    </span>
+                    <div>
+                      
+                    </div>
                     <span className="text-xs font-semibold text-[#0E0D0C]">
                       {formattedPrice}
                     </span>
