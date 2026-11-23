@@ -239,7 +239,7 @@ export default function BookingForm() {
       {/* Page Header */}
       <div className="text-center max-w-2xl mx-auto mb-12">
         <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl tracking-tight text-[#0E0D0C] font-normal">
-          Appointments
+          Booking
         </h1>
         <p className="mt-3 text-sm sm:text-base text-stone-600 font-light leading-relaxed">
           Reserve your private consultation at Halipa Dental. Enjoy dedicated attention, state-of-the-art diagnostics, and our signature serene ambiance.

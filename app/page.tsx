@@ -27,14 +27,14 @@ export default function Home() {
 
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
-                href="/book"
+                href="/main/book"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-sm bg-[#0E0D0C] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#FAF8F5] hover:bg-[#1C1A18] transition-all shadow-sm"
               >
                 Reserve Your Visit
                 <ArrowRight className="h-3.5 w-3.5 text-[#CBB8A1]" />
               </Link>
               <Link
-                href="/services"
+                href="/main/services"
                 className="w-full sm:w-auto inline-flex items-center justify-center rounded-sm border border-[#DDD0C1] bg-white px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#0E0D0C] hover:bg-[#F5EFEB] transition-all"
               >
                 Explore Treatments

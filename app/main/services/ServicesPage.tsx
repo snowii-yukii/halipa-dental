@@ -40,7 +40,7 @@ export default async function ServicesPage() {
       {/* Hero Header */}
       <div className="text-center max-w-3xl mx-auto mb-16">
         <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl tracking-tight text-[#0E0D0C] font-normal leading-tight">
-          Halipa Treatments
+          Services Provided
         </h1>
         <p className="mt-4 text-base text-stone-600 font-light leading-relaxed">
           We ensure that every patient’s visit is unforgettable because of the compassionate and calm atmosphere we give. We will always be honest with you about the care required, giving you as many options for treatment as we can.
@@ -111,7 +111,7 @@ export default async function ServicesPage() {
           Book an appointment online in minutes. Select your preferred date, time, and specialist.
         </p>
         <Link
-          href="/book"
+          href="/main/book"
           className="inline-flex items-center gap-2 rounded-sm bg-[#0E0D0C] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#FAF8F5] hover:bg-[#1C1A18] transition-all shadow-sm"
         >
           Book Your Appointment

@@ -13,7 +13,7 @@ export function Navbar() {
   const navLinks = [
     { href: '/main', label: 'Home' },
     { href: '/main/services', label: 'Services' },
-    { href: '/main/book', label: 'Book Appointment' },
+    { href: '/main/book', label: 'Book' },
     { href: '/main/booking-status', label: 'Booking Status' },
   ];
 
@@ -127,7 +127,7 @@ export function Navbar() {
           {/* Mobile Menu Bottom Action */}
           <div className="mt-6 pt-5 border-t border-[#ECE3D8] flex flex-col gap-3">
             <Link
-              href="/book"
+              href="/main/book"
               onClick={() => setIsOpen(false)}
               className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-[#0E0D0C] px-5 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#FAF8F5] hover:bg-[#1C1A18] transition-colors shadow-sm"
             >
