@@ -259,7 +259,7 @@ export default function BookingForm() {
             Thank You, {fullName || 'Valued Patient'}
           </h2>
           <p className="text-sm text-stone-600 max-w-md mx-auto mb-8 font-light">
-            Our receptionist has received your appointment request and is preparing your private suite. A confirmation summary has been logged with reference:
+            Our receptionist has received your appointment request. A confirmation summary has been logged with reference:
           </p>
 
           <div className="bg-[#FAF8F5] border border-[#ECE3D8] rounded-sm p-6 mb-8 text-left space-y-3">
@@ -305,7 +305,7 @@ export default function BookingForm() {
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
-              href={`/booking-status?name=${encodeURIComponent(fullName)}`}
+              href={`/main/booking-status?name=${encodeURIComponent(fullName)}`}
               className="inline-flex items-center justify-center rounded-sm bg-[#0E0D0C] text-[#FAF8F5] px-6 py-2.5 text-xs tracking-wider uppercase font-semibold hover:bg-[#1C1A18] transition-colors"
             >
               Track Booking Status

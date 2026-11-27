@@ -87,7 +87,7 @@ export default async function ServicesPage() {
                   </span>
                 </div>
                 <Link
-                  href={`/book?service=${encodeURIComponent(service.name)}`}
+                  href={`/main/book?service=${encodeURIComponent(service.name)}`}
                   className="inline-flex ml-auto items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0E0D0C] group-hover:text-[#9B7F62] transition-colors"
                 >
                   <span>Reserve</span>
