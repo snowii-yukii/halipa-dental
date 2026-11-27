@@ -137,41 +137,6 @@ export default function BookingStatusClient() {
     handleSearch(searchQuery);
   };
 
-  // Generate .ics calendar event
-  const downloadCalendarEvent = (appt: AppointmentRecord) => {
-    const startStr = appt.starts_at || new Date().toISOString();
-    const endStr = appt.ends_at || new Date(Date.now() + 60 * 60000).toISOString();
-
-    const formatCalDate = (iso: string) =>
-      iso.replace(/[-:]/g, '').split('.')[0] + 'Z';
-
-    const icsContent = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Halipa Dental//Appointment Booking//EN',
-      'BEGIN:VEVENT',
-      `UID:${appt.reference_number}@halipadental.com`,
-      `DTSTAMP:${formatCalDate(new Date().toISOString())}`,
-      `DTSTART:${formatCalDate(startStr)}`,
-      `DTEND:${formatCalDate(endStr)}`,
-      `SUMMARY:Halipa Dental - ${appt.service_name_snapshot}`,
-      `DESCRIPTION:Appointment Reference: ${appt.reference_number}\\nSpecialist: ${appt.dentist_preference || 'Specialist Assigned'}\\nStatus: ${appt.status}`,
-      'LOCATION:Suite 400, Halipa Medical Plaza',
-      'STATUS:CONFIRMED',
-      'END:VEVENT',
-      'END:VCALENDAR',
-    ].join('\r\n');
-
-    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `HalipaDental_${appt.reference_number}.ics`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   const getStatusBadge = (status: string) => {
     const normalized = (status || 'pending').toLowerCase();
     switch (normalized) {
@@ -219,9 +184,6 @@ export default function BookingStatusClient() {
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto mb-10">
-        <Badge variant="gold" className="mb-3 px-3 py-1">
-          Concierge Verification
-        </Badge>
         <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl tracking-tight text-[#0E0D0C] font-normal">
           Check Booking Status
         </h1>
@@ -320,26 +282,6 @@ export default function BookingStatusClient() {
                     <span className="text-xs text-stone-400 font-light">
                       Ref: <strong className="font-mono text-stone-800">{appt.reference_number}</strong>
                     </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => downloadCalendarEvent(appt)}
-                      className="h-8 text-xs uppercase tracking-wider"
-                    >
-                      <CalendarPlus className="h-3.5 w-3.5 mr-1.5 text-[#9B7F62]" />
-                      Add to Calendar
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => window.print()}
-                      className="h-8 text-xs uppercase tracking-wider text-stone-600"
-                    >
-                      <Printer className="h-3.5 w-3.5 mr-1" />
-                      Print
-                    </Button>
                   </div>
                 </div>
 
@@ -526,7 +468,7 @@ export default function BookingStatusClient() {
               Try Another Name
             </Button>
             <Link
-              href="/book"
+              href="/main/book"
               className="inline-flex items-center justify-center rounded-sm border border-[#DDD0C1] bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#0E0D0C] hover:bg-[#F5EFEB] transition-all"
             >
               Book an Appointment
