@@ -40,7 +40,7 @@ export function Navbar() {
         {/* Brand / Logo */}
         <Link href="/main" className="group flex flex-col items-start">
           <span className="font-serif text-xl tracking-[0.2em] font-medium text-[#0E0D0C] uppercase transition-colors group-hover:text-[#9B7F62]">
-            Halipa Dental
+            Halipa
           </span>
         </Link>
 
@@ -72,7 +72,7 @@ export function Navbar() {
         <div className="flex items-center gap-3">
           <Link
             href="/main/book"
-            className="hidden sm:inline-flex items-center gap-2 rounded-sm bg-[#0E0D0C] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] text-[#FAF8F5] transition-all duration-200 hover:bg-[#1C1A18] hover:shadow-md active:scale-[0.99]"
+            className="hidden sm:inline-flex items-center gap-2 rounded-sm bg-[#0E0D0C] px-5 py-2.5 text-xs font-semibold font-serif uppercase tracking-[0.15em] text-[#FAF8F5] active:scale-95 transition-all duration-300 hover:bg-[#1C1A18] hover:shadow-md active:scale-[0.99]"
           >
             <Calendar className="h-3.5 w-3.5 text-[#CBB8A1]" />
             Reserve Visit

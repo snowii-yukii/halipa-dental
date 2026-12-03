@@ -98,26 +98,6 @@ export default async function ServicesPage() {
           );
         })}
       </div>
-
-      {/* Booking CTA Banner */}
-      <div className="bg-[#FAF8F5] border border-[#DDD0C1] rounded-sm p-8 sm:p-12 text-center max-w-4xl mx-auto shadow-sm">
-        <span className="text-xs uppercase tracking-[0.2em] text-[#9B7F62] font-semibold block mb-2">
-          Your Smile Deserves the Best
-        </span>
-        <h2 className="font-serif text-2xl sm:text-3xl text-[#0E0D0C] mb-4">
-          Ready to Begin Your Care?
-        </h2>
-        <p className="text-sm text-stone-600 max-w-xl mx-auto mb-8 font-light">
-          Book an appointment online in minutes. Select your preferred date, time, and specialist.
-        </p>
-        <Link
-          href="/main/book"
-          className="inline-flex items-center gap-2 rounded-sm bg-[#0E0D0C] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#FAF8F5] hover:bg-[#1C1A18] transition-all shadow-sm"
-        >
-          Book Your Appointment
-          <ArrowRight className="h-3.5 w-3.5 text-[#CBB8A1]" />
-        </Link>
-      </div>
     </div>
   );
 }
