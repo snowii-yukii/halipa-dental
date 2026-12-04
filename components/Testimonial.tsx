@@ -34,49 +34,51 @@ export default function Testimonial() {
     
     return (
         <>
-            <div className='border-t border-[#ECE3D8]'>
-                <div className='overflow-hidden'>
-                    <div className='flex gap-6 p-6 infinite-scroll w-max'>
-                        {[...testimonials, ...testimonials].map((testimonial, index) => {
-                            
-                            const colorClass = AVATAR_COLORS[testimonial.name.charCodeAt(0) % AVATAR_COLORS.length]
-                            
-                            return (
-                                <div key={index} className='w-80 shrink-0 rounded-xl bg-white p-5 shadow-sm'>
-                                    <div className='flex gap-2'>
-                                        <div className={`flex justify-center items-center w-10 h-10 rounded-full ${colorClass}`}>
-                                        {getInitial(testimonial.name)}
+            <section>
+                <div className='border-t border-[#ECE3D8] fade'>
+                    <div className='overflow-hidden'>
+                        <div className='flex gap-6 p-6 infinite-scroll w-max'>
+                            {[...testimonials, ...testimonials].map((testimonial, index) => {
+                                
+                                const colorClass = AVATAR_COLORS[testimonial.name.charCodeAt(0) % AVATAR_COLORS.length]
+                                
+                                return (
+                                    <div key={index} className='w-80 shrink-0 rounded-xl bg-white p-5 shadow-sm'>
+                                        <div className='flex gap-2'>
+                                            <div className={`flex justify-center items-center w-10 h-10 rounded-full ${colorClass}`}>
+                                            {getInitial(testimonial.name)}
+                                            </div>
+                                            <div className=''>
+                                                <p className='text-sm font-medium text-[#0E0D0C]'>
+                                                    {testimonial.name}
+                                                </p>
+                                                <p className='text-xs text-stone-400'>
+                                                    Google Review
+                                                </p>
+                                            </div>
                                         </div>
-                                        <div className=''>
-                                            <p className='text-sm font-medium text-[#0E0D0C]'>
-                                                {testimonial.name}
-                                            </p>
-                                            <p className='text-xs text-stone-400'>
-                                                Google Review
-                                            </p>
+                                        
+                                        <div className='flex pt-2 gap-0.5'>
+                                            {[1, 2, 3, 4, 5].map((star) => (
+                                                <Star key={star} 
+                                                className={`h-4 w-4 ${
+                                                    star <= testimonial.star
+                                                    ? "fill-amber-400 text-amber-400"
+                                                    : "fill-slate-200 text-slate-200"
+                                                }`}/>
+                                            ))}
                                         </div>
-                                    </div>
-                                    
-                                    <div className='flex pt-2 gap-0.5'>
-                                        {[1, 2, 3, 4, 5].map((star) => (
-                                            <Star key={star} 
-                                            className={`h-4 w-4 ${
-                                                star <= testimonial.star
-                                                ? "fill-amber-400 text-amber-400"
-                                                : "fill-slate-200 text-slate-200"
-                                            }`}/>
-                                        ))}
-                                    </div>
 
-                                    <div className='line-clamp-3 pt-4 font-serif text-sm'>
-                                        {testimonial.text}
+                                        <div className='line-clamp-3 pt-4 font-serif text-sm'>
+                                            {testimonial.text}
+                                        </div>
                                     </div>
-                                </div>
-                            )
-                        })}
+                                )
+                            })}
+                        </div>
                     </div>
                 </div>
-            </div>
+            </section>
         </>
     )
 }
