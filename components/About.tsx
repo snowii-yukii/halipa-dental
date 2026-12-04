@@ -8,12 +8,12 @@ export default function About() {
     return(
         <>
             <section className="min-h-[75vh] p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 items-center overflow-x-hidden">
-                    <div className="flex justify-center p-6">
+                    <div className="flex justify-center p-6 lg:pl-30">
                         <div className="max-w-md overflow-hidden rounded-2xl border-[#ECE3D8] shadow-md">
                             <Image
                                 src={dentists}
                                 alt="dentists"
-                                className="w-full h-auto"
+                                className="object-cover"
                             />
                         </div>
                     </div> 
