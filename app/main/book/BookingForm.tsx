@@ -321,7 +321,7 @@ export default function BookingForm() {
         </div>
       ) : (
         /* 2-Column Booking Layout */
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="grid grid-cols-1 gap-8 lg:gap-12 items-start">
           {/* Left Column: Form */}
           <div className="lg:col-span-8 bg-white border border-[#DDD0C1] rounded-sm p-6 sm:p-8 lg:p-10 shadow-sm">
             <form onSubmit={handleBookingSubmit} className="space-y-10">
@@ -552,7 +552,7 @@ export default function BookingForm() {
           </div>
 
           {/* Right Column: Live Booking Summary & Concierge Guarantee */}
-          <div className="lg:col-span-4 space-y-6">
+          <div className="lg:col-span-8 space-y-6">
             {/* Live Appointment Summary Card */}
             <div className="bg-[#FAF8F5] border border-[#DDD0C1] rounded-sm p-6 shadow-sm sticky top-28">
               <div className="flex items-center justify-between pb-3 border-b border-[#ECE3D8] mb-4">

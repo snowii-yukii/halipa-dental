@@ -64,7 +64,6 @@ export function Footer() {
                 +63 967 543 4304
               </p>
               <p className="flex items-center gap-2">
-                <MapPin className="h-3.5 w-3.5 text-[#CBB8A1]" />
                 Door 1, 2nd Floor, Barrios Building, Quezon St, New Pandan, Panabo, 8105 Davao del Norte
               </p>
             </div>

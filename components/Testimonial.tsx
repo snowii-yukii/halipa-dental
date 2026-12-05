@@ -35,7 +35,7 @@ export default function Testimonial() {
     return (
         <>
             <section>
-                <div className='border-t border-[#ECE3D8] fade'>
+                <div className='border-t border-b border-[#ECE3D8] fade'>
                     <div className='overflow-hidden'>
                         <div className='flex gap-6 p-6 infinite-scroll w-max'>
                             {[...testimonials, ...testimonials].map((testimonial, index) => {
