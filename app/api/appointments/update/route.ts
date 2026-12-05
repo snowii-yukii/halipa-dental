@@ -18,8 +18,7 @@ export async function POST(request: NextRequest) {
 
     // 1. If service role key is provided in env, use it to bypass RLS securely on the server
     const serviceRoleKey =
-      process.env.SUPABASE_SERVICE_ROLE_KEY ||
-      process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY;
+      process.env.SUPABASE_SERVICE_ROLE_KEY
 
     if (serviceRoleKey) {
       const adminClient = createClient(
